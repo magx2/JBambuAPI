@@ -1,6 +1,5 @@
 package pl.grzeslowski.jbambuapi.mqtt;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.grzeslowski.jbambuapi.mqtt.PrinterClient.Channel.*;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.util.List;
@@ -43,7 +43,7 @@ class PrinterClientCommandTest {
             "p4$$vv0rD".toCharArray());
     @Mock
     MqttClient mqttClient;
-    final ObjectMapper mapper = new ObjectMapper();
+    final JsonMapper mapper = new JsonMapper();
 
     @SuppressWarnings("unchecked")
     @ParameterizedTest(name = "{index}: should send proper {0} command")

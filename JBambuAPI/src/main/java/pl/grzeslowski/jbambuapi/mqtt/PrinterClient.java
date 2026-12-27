@@ -1,12 +1,12 @@
 package pl.grzeslowski.jbambuapi.mqtt;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
 import org.eclipse.paho.client.mqttv3.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -31,7 +31,9 @@ import static pl.grzeslowski.jbambuapi.mqtt.PrinterClient.Channel.LedControlComm
 
 public final class PrinterClient implements AutoCloseable {
     private final AtomicInteger messageId = new AtomicInteger(1);
-    private final ObjectMapper jsonMapper = new ObjectMapper();
+    private final JsonMapper jsonMapper = JsonMapper.builder()
+            .configureForJackson2()
+            .build();
     private final Logger log;
     private final PrinterClientConfig config;
     private final MqttClient mqtt;
@@ -208,7 +210,7 @@ public final class PrinterClient implements AutoCloseable {
                 topicName = message.topic;
                 try {
                     json = jsonMapper.writeValueAsBytes(message.payload);
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.debug("Cannot convert to JSON: {}", message.payload, e);
                     throw fromJsonException("Cannot write JSON payload as bytes! " + e.getLocalizedMessage(), e);
                 }
