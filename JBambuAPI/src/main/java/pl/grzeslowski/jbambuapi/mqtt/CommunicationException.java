@@ -1,7 +1,7 @@
 package pl.grzeslowski.jbambuapi.mqtt;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.eclipse.paho.client.mqttv3.MqttException;
+import tools.jackson.core.JacksonException;
 
 import java.io.Serial;
 
@@ -30,7 +30,7 @@ public class CommunicationException extends RuntimeException{
         return new CommunicationException(cause, mqttException);
     }
 
-    public static CommunicationException fromJsonException(String cause, JsonProcessingException exception) {
+    public static CommunicationException fromJsonException(String cause, JacksonException exception) {
         return new CommunicationException(cause, exception);
     }
 }

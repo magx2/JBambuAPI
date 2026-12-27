@@ -1,29 +1,28 @@
 package pl.grzeslowski.jbambuapi.mqtt;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-import static com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.synchronizedList;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 
 @Slf4j
 public class PrinterWatcher implements ChannelMessageConsumer, AutoCloseable {
     private final ReadWriteLock fullStateLock = new ReentrantReadWriteLock();
     private Report fullState;
 
-    private final ObjectMapper jsonMapper = new ObjectMapper();
+    private final JsonMapper jsonMapper = JsonMapper.builder()
+            .configureForJackson2()
+            .disable(FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
     private final List<StateSubscriber> subscribers = synchronizedList(new LinkedList<>());
-
-    public PrinterWatcher() {
-        jsonMapper.configure(FAIL_ON_UNKNOWN_PROPERTIES, false);
-    }
 
     @Override
     public void consume(String topic, byte[] data) {
@@ -46,7 +45,7 @@ public class PrinterWatcher implements ChannelMessageConsumer, AutoCloseable {
                     log.warn("Consumer {} could not accept message: {}", subscriber, delta, e);
                 }
             });
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             if (log.isWarnEnabled()) {
                 log.warn("Cannot parse JSON: {}", new String(data, UTF_8), e);
             }

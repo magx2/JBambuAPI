@@ -1,12 +1,12 @@
 package pl.grzeslowski.jbambuapi;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.springframework.util.ReflectionUtils;
 import pl.grzeslowski.jbambuapi.mqtt.PrinterWatcher;
 import pl.grzeslowski.jbambuapi.mqtt.Report;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +24,8 @@ import static org.mockito.Mockito.*;
 
 @SuppressWarnings("unchecked")
 class PrinterWatcherTest {
+    private final JsonMapper jsonMapper = new JsonMapper();
+
     @Test
     @DisplayName("should parse PrinterState from all JSON files")
     void parse() throws IOException {
@@ -62,6 +64,22 @@ class PrinterWatcherTest {
                 any());
     }
 
+    @Test
+    void ignoresMalformedReportsAndContinuesProcessing() {
+        var watcher = new PrinterWatcher();
+        var subscriber = mock(PrinterWatcher.StateSubscriber.class);
+        var topic = "device/123/report";
+        watcher.subscribe(subscriber);
+
+        watcher.consume(topic, "{\"info\": ".getBytes(UTF_8));
+        verifyNoInteractions(subscriber);
+
+        watcher.consume(topic, """
+                {"info": {"command": "test"}, "future_property": true}
+                """.getBytes(UTF_8));
+        verify(subscriber).newState(argThat(report -> "test".equals(report.info().command())), any());
+    }
+
     public static ArrayList<String> readExampleJsonFiles() throws IOException {
         var jsonFiles = Files.walk(Paths.get("src/test/resources/example/A1"))
                 .filter(Files::isRegularFile)
@@ -83,7 +101,7 @@ class PrinterWatcherTest {
         // Given
         var printerWatcher = new PrinterWatcher();
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
 
         // When
         printerWatcher.consume("device/topic/report", reportJson);
@@ -152,7 +170,7 @@ class PrinterWatcherTest {
         printerWatcher.subscribe(subscriber2);
 
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
 
         // When
         printerWatcher.consume("device/topic/report", reportJson);
@@ -172,7 +190,7 @@ class PrinterWatcherTest {
         printerWatcher.subscribe(subscriber);
 
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
         printerWatcher.consume("device/topic/report", reportJson);
 
         // When
@@ -222,7 +240,7 @@ class PrinterWatcherTest {
         // Given
         var printerWatcher = new PrinterWatcher();
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
         var subscriber = mock(PrinterWatcher.StateSubscriber.class);
         printerWatcher.subscribe(subscriber);
 
@@ -253,7 +271,7 @@ class PrinterWatcherTest {
         printerWatcher.subscribe(goodSubscriber);
 
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
 
         // When
         printerWatcher.consume("device/topic/report", reportJson);
@@ -270,7 +288,7 @@ class PrinterWatcherTest {
         // Given
         var printerWatcher = new PrinterWatcher();
         var report = new Report(new Report.Info("test", null, null, null, null), null);
-        var reportJson = new ObjectMapper().writeValueAsBytes(report);
+        var reportJson = jsonMapper.writeValueAsBytes(report);
 
         // When
         printerWatcher.consume("device/topic/report", reportJson);

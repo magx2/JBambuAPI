@@ -34,7 +34,7 @@ dependencies {
     testImplementation group: 'org.slf4j', name: 'slf4j-simple', version: project.dep_slf4j
 
     implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.18.2'
+    implementation group: 'tools.jackson.core', name: 'jackson-databind', version: '3.3.1'
 
     // test
     testImplementation group: 'org.assertj', name: 'assertj-core', version: '3.27.3'
